@@ -2,7 +2,7 @@
 <html lang="zh-Hant" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" id="meta-theme" content="#f4f5f8">
 <title>司機收入助手</title>
 <meta name="mobile-web-app-capable" content="yes">
@@ -58,10 +58,11 @@
     --seg-on: #2b3038;
   }
 
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; touch-action: pan-x pan-y; }
 
   body {
     margin: 0;
+    touch-action: pan-x pan-y;
     min-height: 100vh;
     min-height: 100dvh;
     background: linear-gradient(180deg, var(--bg), var(--bg2)) fixed;
@@ -126,6 +127,7 @@
     position: absolute; inset: 0;
     width: 100%; height: 100%;
     opacity: 0; border: 0; padding: 0; cursor: pointer;
+    font-size: 16px;
   }
   .chip {
     border: 1px solid var(--line);
@@ -187,7 +189,27 @@
     position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
     font-size: 14px; font-weight: 700; color: var(--dim); pointer-events: none;
   }
-  input[type="number"].money-input { padding-left: 27px; }
+  input[type="number"].money-input { padding-left: 27px; padding-right: 30px; }
+
+  /* 輸入框右邊嘅「×」：一撳即清空／重設嗰格數字 */
+  .input-wrap { position: relative; flex: 1; min-width: 0; display: block; }
+  .clear-input {
+    position: absolute; top: 50%; right: 3px;
+    transform: translateY(-50%);
+    width: 28px; height: 30px;
+    border: 0; border-radius: 50%;
+    background: transparent;
+    color: var(--dim);
+    font-size: 18px; font-weight: 600; line-height: 1;
+    display: grid; place-items: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    z-index: 2;
+  }
+  .clear-input:active { background: rgba(0, 0, 0, .08); }
+  html[data-theme="dark"] .clear-input:active { background: rgba(255, 255, 255, .1); }
+  /* 輸入格係空（顯示緊 placeholder）嘅時候，收起個 × */
+  input:placeholder-shown + .clear-input { opacity: 0; pointer-events: none; }
 
   input[type="number"] {
     width: 100%;
@@ -224,11 +246,11 @@
   .sub-total { font-size: 12px; font-weight: 800; color: var(--dot); }
 
   .add-row { display: flex; gap: 8px; align-items: center; }
-  .add-row input { flex: 1; min-width: 0; font-size: 15px; padding: 10px 12px; }
+  .add-row input { width: 100%; font-size: 16px; padding: 10px 30px 10px 12px; }
   .add-row select {
-    flex: 0 0 auto; width: 96px;
-    font: inherit; font-size: 12px; font-weight: 700;
-    padding: 10px 8px;
+    flex: 0 0 auto; width: 104px;
+    font: inherit; font-size: 16px; font-weight: 700;
+    padding: 10px 6px;
     border-radius: 12px;
     border: 1px solid var(--line);
     background: var(--field);
@@ -433,12 +455,12 @@
   }
   .notice h2 {
     margin: 0 0 8px;
-    font-size: 11px; font-weight: 800; letter-spacing: .08em;
+    font-size: 13px; font-weight: 800; letter-spacing: .06em;
     color: var(--dim);
   }
-  .notice ul { margin: 0; padding: 0 0 0 16px; }
-  .notice li { font-size: 11px; line-height: 1.75; font-weight: 600; color: var(--dim); }
-  .notice li + li { margin-top: 4px; }
+  .notice ul { margin: 0; padding: 0 0 0 18px; }
+  .notice li { font-size: 13px; line-height: 1.8; font-weight: 600; color: var(--dim); }
+  .notice li + li { margin-top: 6px; }
   .notice b { color: var(--text); font-weight: 800; }
 
   .sheet-warn {
@@ -468,12 +490,12 @@
     .net-sub { font-size: 9px; }
     .grid2 { gap: 10px; padding-left: 14px; padding-right: 14px; }
     .grid2 input[type="number"] { font-size: 16px; }
-    .grid2 input[type="number"].money-input { padding-left: 24px; }
+    .grid2 input[type="number"].money-input { padding-left: 24px; padding-right: 27px; }
     .money > span { left: 9px; font-size: 13px; }
     .sub { padding-left: 14px; padding-right: 14px; }
     .add-row { gap: 6px; }
-    .add-row input { font-size: 14px; padding: 9px 10px; }
-    .add-row select { width: 82px; font-size: 11px; padding: 9px 6px; }
+    .add-row input { font-size: 16px; padding: 9px 29px 9px 10px; }
+    .add-row select { width: 92px; font-size: 16px; padding: 9px 4px; }
     .add-btn { flex-basis: 42px; width: 42px; height: 40px; }
     .view { padding-left: 14px; padding-right: 14px; }
     .stats { gap: 6px; }
@@ -601,19 +623,19 @@
     <div class="grid2">
       <label class="field">
         <span class="field-label" style="--dot: var(--p-uber)"><i></i>Uber</span>
-        <span class="money"><span>$</span><input class="money-input" id="val-u" type="number" inputmode="decimal" placeholder="0" autocomplete="off"></span>
+        <span class="money"><span>$</span><input class="money-input" id="val-u" type="number" inputmode="decimal" placeholder="0" autocomplete="off"><button class="clear-input" type="button" data-clear="val-u" aria-label="重設 Uber 金額" tabindex="-1">×</button></span>
       </label>
       <label class="field">
         <span class="field-label" style="--dot: var(--p-amap)"><i></i>高德 AMAP</span>
-        <span class="money"><span>$</span><input class="money-input" id="val-a" type="number" inputmode="decimal" placeholder="0" autocomplete="off"></span>
+        <span class="money"><span>$</span><input class="money-input" id="val-a" type="number" inputmode="decimal" placeholder="0" autocomplete="off"><button class="clear-input" type="button" data-clear="val-a" aria-label="重設 高德 金額" tabindex="-1">×</button></span>
       </label>
       <label class="field">
         <span class="field-label" style="--dot: var(--p-didi)"><i></i>滴滴 DIDI</span>
-        <span class="money"><span>$</span><input class="money-input" id="val-d" type="number" inputmode="decimal" placeholder="0" autocomplete="off"></span>
+        <span class="money"><span>$</span><input class="money-input" id="val-d" type="number" inputmode="decimal" placeholder="0" autocomplete="off"><button class="clear-input" type="button" data-clear="val-d" aria-label="重設 滴滴 金額" tabindex="-1">×</button></span>
       </label>
       <label class="field">
         <span class="field-label" style="--dot: var(--p-tada)"><i></i>TADA</span>
-        <span class="money"><span>$</span><input class="money-input" id="val-t" type="number" inputmode="decimal" placeholder="0" autocomplete="off"></span>
+        <span class="money"><span>$</span><input class="money-input" id="val-t" type="number" inputmode="decimal" placeholder="0" autocomplete="off"><button class="clear-input" type="button" data-clear="val-t" aria-label="重設 TADA 金額" tabindex="-1">×</button></span>
       </label>
     </div>
 
@@ -623,7 +645,10 @@
         <span class="sub-total" id="total-other">$0</span>
       </div>
       <div class="add-row">
-        <input id="other-val" type="number" inputmode="decimal" placeholder="金額" aria-label="其他收入金額" autocomplete="off">
+        <div class="input-wrap">
+          <input id="other-val" type="number" inputmode="decimal" placeholder="金額" aria-label="其他收入金額" autocomplete="off">
+          <button class="clear-input" type="button" data-clear="other-val" aria-label="清空其他收入金額" tabindex="-1">×</button>
+        </div>
         <button class="add-btn" type="button" data-add="o" aria-label="新增其他收入">＋</button>
       </div>
       <ul class="items" id="list-o"></ul>
@@ -642,7 +667,10 @@
           <option>抄牌</option>
           <option>其他</option>
         </select>
-        <input id="exp-val" type="number" inputmode="decimal" placeholder="金額" aria-label="支出金額" autocomplete="off">
+        <div class="input-wrap">
+          <input id="exp-val" type="number" inputmode="decimal" placeholder="金額" aria-label="支出金額" autocomplete="off">
+          <button class="clear-input" type="button" data-clear="exp-val" aria-label="清空支出金額" tabindex="-1">×</button>
+        </div>
         <button class="add-btn" type="button" data-add="e" aria-label="新增支出">＋</button>
       </div>
       <ul class="items" id="list-e"></ul>
@@ -1259,6 +1287,38 @@
     } catch (e) { /* 忽略 */ }
   }
 
+  /* ===== 禁止放大縮小 =====
+     viewport 已經設 maximum-scale + user-scalable=no；
+     iOS Safari 會忽略部分設定，所以再加一層事件攔截。 */
+  function initZoomLock() {
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (name) {
+      document.addEventListener(name, function (e) { e.preventDefault(); });
+    });
+    document.addEventListener('touchmove', function (e) {
+      if (e.touches && e.touches.length > 1) e.preventDefault();   // 雙指縮放
+    }, { passive: false });
+    window.addEventListener('wheel', function (e) {
+      if (e.ctrlKey) e.preventDefault();                           // 電腦 Ctrl + 滾輪
+    }, { passive: false });
+    document.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && ['+', '-', '=', '_', '0'].indexOf(e.key) >= 0) e.preventDefault();
+    });
+    document.addEventListener('dblclick', function (e) { e.preventDefault(); }, { passive: false });
+  }
+
+  /* ===== 輸入框右邊嘅「×」：清空／重設 ===== */
+  function clearField(id) {
+    var el = $(id);
+    if (!el) return;
+    el.value = '';
+    var m = /^val-(u|a|d|t)$/.exec(id);
+    if (m) {                       // 平台金額：當日歸零並即時儲存
+      ensureDay()[m[1]] = 0;
+      save();
+      renderAll();
+    }
+  }
+
   /* ===== 初始化 ===== */
   function init() {
     db = loadDB();
@@ -1296,6 +1356,8 @@
     });
 
     document.addEventListener('click', function (e) {
+      var clr = e.target && e.target.closest ? e.target.closest('.clear-input') : null;
+      if (clr) { clearField(clr.dataset.clear); return; }
       var btn = e.target && e.target.closest ? e.target.closest('.del') : null;
       if (!btn) return;
       var li = btn.closest('.item');
@@ -1334,6 +1396,7 @@
 
     initInstall();
     cleanupLegacyServiceWorker();
+    initZoomLock();
 
     // 把整理／合併過的資料寫回正式 key，完成搬移
     saveNow();
